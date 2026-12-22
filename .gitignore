@@ -2,3 +2,14 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+
+# geheimen en lokale instellingen
+.env
+.env.*
+*.pem
+.claude/settings.local.json
+
+# logs en testuitvoer
+*.log
+coverage/
+blob-report/
