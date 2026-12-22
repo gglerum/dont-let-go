@@ -98,7 +98,17 @@ Playwright heeft geen echte sensoren en de WebKit-versie is geen echte iPhone. D
 
 ## 9. Publicatie
 
-Openbare GitHub-repository `dont-let-go`. Bij elke push naar `main` draait GitHub Actions de tests en publiceert bij succes op `https://<gebruikersnaam>.github.io/dont-let-go/`. De QR-code op de laptopmelding verwijst naar dat adres.
+Openbare GitHub-repository `dont-let-go`. Bij elke push naar `main` draait GitHub Actions de tests en publiceert bij succes op `https://gglerum.github.io/dont-let-go/`. De QR-code op de laptopmelding verwijst naar dat adres.
+
+De workflow `.github/workflows/publiceren.yml` heeft drie jobs:
+
+| Job | Wat |
+|---|---|
+| `controle` | Lint, unit-tests en build |
+| `e2e` | Playwright met Chromium en WebKit, ook op de gebouwde versie |
+| `publiceren` | Zet de build op GitHub Pages, alleen als de andere twee slagen |
+
+Bij een pull request draaien alleen `controle` en `e2e`. De gebouwde app gebruikt het pad `/dont-let-go/`; de ontwikkelserver blijft op `localhost:5173`.
 
 ## 10. Mappenstructuur
 
