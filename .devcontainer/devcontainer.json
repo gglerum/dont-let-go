@@ -3,10 +3,15 @@
   "build": { "dockerfile": "Dockerfile" },
   "remoteUser": "node",
   "forwardPorts": [5173],
+  "mounts": ["source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude",
+    "DISABLE_AUTOUPDATER": "1"
+  },
   "postCreateCommand": "npm ci",
   "customizations": {
     "vscode": {
-      "extensions": ["dbaeumer.vscode-eslint", "ms-playwright.playwright"]
+      "extensions": ["dbaeumer.vscode-eslint", "ms-playwright.playwright", "anthropic.claude-code"]
     }
   }
 }
