@@ -1,0 +1,41 @@
+body {
+  margin: 1rem;
+  background: #f6f5f1;
+  color: #151515;
+  font-family: sans-serif;
+}
+
+button {
+  padding: 1rem 2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #1f4fd8;
+  color: white;
+  font-size: 1.25rem;
+}
+
+table {
+  width: 100%;
+  margin-top: 1rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+caption {
+  font-weight: bold;
+  text-align: left;
+}
+
+th {
+  width: 40%;
+  font-size: 0.8rem;
+  font-weight: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Cijfers van gelijke breedte: anders verspringen de waarden bij elke meting. */
+td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

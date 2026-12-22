@@ -13,8 +13,12 @@ interface SensorSample {
   t: number;        // ms
   down: Vec3;       // eenheidsvector richting de vloer, in telefoonassen
   accel: Vec3;      // m/s², zonder zwaartekracht
+  accelWithGravity: Vec3;            // m/s², met zwaartekracht
   rotation: Vec3;   // °/s rond x, y en z
+  orientation: Orientation | null;   // stand in graden; null als de browser die niet meldt
 }
+
+type Orientation = { alpha: number; beta: number; gamma: number };
 
 type MotionKind = 'tilt' | 'shake' | 'spin' | 'vertical' | 'upsideDown';
 
@@ -26,14 +30,18 @@ interface MotionState {
 }
 ```
 
-Telefoonassen: x naar rechts, y naar de bovenkant van de telefoon, z uit het scherm naar de gebruiker. Plat met het scherm omhoog is `down = (0,0,-1)`; rechtop is `(0,-1,0)`.
+Telefoonassen: x naar rechts, y naar de bovenkant van de telefoon, z uit het scherm naar de gebruiker. Plat met het scherm omhoog is `down = (0,0,-1)`; rechtop is `(0,-1,0)`. `accelWithGravity` wijst in rust de andere kant op: plat met het scherm omhoog is die ongeveer `(0,0,9.8)`.
 
 ## 2. Module `sensors`
 
-1. Zwaartekracht = `accelerationIncludingGravity - acceleration`. Ontbreekt `acceleration`, dan een laagdoorlaatfilter (tijdconstante 0,5 s).
-2. `down` = de genormaliseerde richting naar de vloer. iPhone en Android melden tegengestelde tekens; de module draait dat per platform om.
-3. `rotationRate`: browsers verschillen in welke as `alpha`, `beta` en `gamma` zijn. De toewijzing wordt per platform **met een opname vastgesteld**, niet aangenomen.
-4. Komt er binnen 1 s na Start geen meting met waarden, dan is de status "geen sensoren".
+1. Richting naar de vloer = `acceleration - accelerationIncludingGravity`, nadat de tekens per platform gelijk zijn gemaakt. Ontbreekt `acceleration`, dan schat een laagdoorlaatfilter de zwaartekracht (tijdconstante 0,5 s).
+2. `down` = die richting met lengte 1. iPhone en Android melden waarschijnlijk tegengestelde tekens, voor de versnelling met én zonder zwaartekracht. De module draait `accel` en `accelWithGravity` daarom per platform om; `down` volgt daaruit.
+3. `rotationRate`: browsers verschillen in welke as `alpha`, `beta` en `gamma` zijn. De toewijzing wordt per platform **met een opname vastgesteld**, niet aangenomen. Ontbreekt de draaisensor, dan is `rotation` 0.
+4. Komt er binnen 1 s geen meting met waarden, dan is de status "geen sensoren". De tijd loopt vanaf het antwoord op de toestemmingsvraag. Lege metingen tellen niet.
+5. Het platform volgt uit de browsernaam (user agent): `iPhone`, `iPad` of `iPod` is iPhone, de rest Android. `requestPermission` is geen kenmerk van een iPhone; Chromium heeft die functie ook.
+6. Alleen het antwoord `denied` telt als weigering. Chromium kan ook `prompt` antwoorden (nog niet beslist); de app gaat dan door en punt 4 vangt ontbrekende metingen op.
+
+**Status van de assentabel** (`src/sensors/convert.ts`): voorlopig. Android wordt vastgelegd met de opnames uit stap 4, de iPhone zodra er een beschikbaar is.
 
 ## 3. Module `motion`
 
@@ -143,6 +151,7 @@ Keten per geluid: `AudioBufferSourceNode → (filter) → GainNode → uitgang`.
 
 ```json
 {
+  "sensors":  { "timeoutMs": 1000, "gravityFilterMs": 500 },
   "still":    { "rotation": 10, "accel": 0.5 },
   "tilt":     { "min": 10, "max": 120 },
   "spin":     { "min": 120, "max": 600, "minMs": 100 },
@@ -155,6 +164,8 @@ Keten per geluid: `AudioBufferSourceNode → (filter) → GainNode → uitgang`.
   "sounds":   { "shake": { "start": 36.9, "end": 47.4 }, "vertical": { "start": 0, "end": 0.6 }, "slide": { "start": 10.8, "end": 14.4 } }
 }
 ```
+
+De waarden van `sensors` staan tot stap 5 als constanten in `src/sensors/`.
 
 Elke waarde wordt bij het laden gecontroleerd. Een ontbrekende of ongeldige waarde valt terug op de standaardwaarde; de ontwikkelversie meldt welke.
 
